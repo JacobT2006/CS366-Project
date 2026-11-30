@@ -1,4 +1,4 @@
--- Query: Q01 | Level: Level 2 | Title: Revenue by product category
+-- Query: Q01 | Level: 2 | Title: Revenue by product category
 -- Description: Calculates units sold, revenue, and distinct sales for every category.
 -- Useful for: Comparing category demand and revenue to guide inventory and promotions.
 SELECT c.category_id, c.category_name,
@@ -12,7 +12,7 @@ JOIN sales AS s ON s.sale_id = si.sale_id
 GROUP BY c.category_id, c.category_name
 ORDER BY revenue DESC;
 
--- Query: Q02 | Level: Level 2 | Title: Annual revenue by store
+-- Query: Q02 | Level: 2 | Title: Annual revenue by store
 -- Description: Aggregates yearly sales revenue and order counts for each store.
 -- Useful for: Comparing store performance across locations and years.
 SELECT st.store_id, st.store_name, YEAR(s.sale_date) AS sale_year,
@@ -25,7 +25,7 @@ JOIN products AS p ON p.product_id = si.product_id
 GROUP BY st.store_id, st.store_name, YEAR(s.sale_date)
 ORDER BY sale_year DESC, revenue DESC;
 
--- Query: Q03 | Level: Level 2 | Title: Top-selling products
+-- Query: Q03 | Level: 2 | Title: Top-selling products
 -- Description: Ranks products by units sold and revenue.
 -- Useful for: Identifying products to prioritize for stock and marketing.
 SELECT p.product_id, p.product_name, c.category_name,
@@ -39,7 +39,7 @@ GROUP BY p.product_id, p.product_name, c.category_name
 ORDER BY units_sold DESC, revenue DESC
 LIMIT 15;
 
--- Query: Q04 | Level: Level 3 | Title: Warranty claim rate by category
+-- Query: Q04 | Level: 3 | Title: Warranty claim rate by category
 -- Description: Uses conditional aggregation to compare distinct claimed sales with total sales by category.
 -- Useful for: Finding product categories with unusually high warranty claim rates.
 SELECT c.category_name,
@@ -54,7 +54,7 @@ LEFT JOIN warranty_cases AS w ON w.sale_id = si.sale_id AND w.product_id = si.pr
 GROUP BY c.category_id, c.category_name
 ORDER BY claim_rate_percent DESC;
 
--- Query: Q05 | Level: Level 3 | Title: Above-category-average product prices
+-- Query: Q05 | Level: 3 | Title: Above-category-average product prices
 -- Description: Uses a correlated subquery to find products priced above their category average.
 -- Useful for: Reviewing premium-priced items within comparable product groups.
 SELECT p.product_id, p.product_name, c.category_name, p.price,
@@ -70,7 +70,7 @@ WHERE p.price > (
 )
 ORDER BY c.category_name, p.price DESC;
 
--- Query: Q06 | Level: Level 3 | Title: Monthly revenue trend
+-- Query: Q06 | Level: 3 | Title: Monthly revenue trend
 -- Description: Uses a derived monthly aggregate and LAG to calculate month-over-month revenue change.
 -- Useful for: Tracking seasonality and identifying meaningful sales increases or drops.
 WITH monthly_revenue AS (
@@ -88,7 +88,7 @@ SELECT sales_month, ROUND(revenue, 2) AS revenue,
 FROM monthly_revenue
 ORDER BY sales_month;
 
--- Query: Q07 | Level: Level 3 | Title: Stores above their country average
+-- Query: Q07 | Level:  3 | Title: Stores above their country average
 -- Description: Compares each store's total revenue with its country's average using derived tables.
 -- Useful for: Finding high-performing locations relative to their regional peers.
 SELECT store_totals.store_id, store_totals.store_name, store_totals.country,
@@ -119,7 +119,7 @@ JOIN (
 WHERE store_totals.revenue > country_averages.average_revenue
 ORDER BY store_totals.country, store_totals.revenue DESC;
 
--- Query: Q08 | Level: Level 3 | Title: Apple financial trends
+-- Query: Q08 | Level: 3 | Title: Apple financial trends
 -- Description: Joins annual financial tables and uses LAG to compare revenue and net income year over year.
 -- Useful for: Showing whether company-level financial performance is improving over time.
 SELECT ys.year, ys.revenue, ys.net_income, yf.total_assets, yf.employees,
@@ -130,7 +130,7 @@ FROM year_sales AS ys
 JOIN year_financials AS yf ON yf.year = ys.year
 ORDER BY ys.year;
 
--- Query: Q09 | Level: Level 2 | Title: Warranty claims by store and repair status
+-- Query: Q09 | Level: 2 | Title: Warranty claims by store and repair status
 -- Description: Groups warranty claims by store and status, including product details.
 -- Useful for: Monitoring repair workload and identifying stores with open claims.
 SELECT st.store_id, st.store_name, w.repair_status,
@@ -143,7 +143,7 @@ JOIN products AS p ON p.product_id = w.product_id
 GROUP BY st.store_id, st.store_name, w.repair_status
 ORDER BY claim_count DESC;
 
--- Query: Q10 | Level: Level 3 | Title: Products in the top sales quartile
+-- Query: Q10 | Level: 3 | Title: Products in the top sales quartile
 -- Description: Uses a derived aggregate and window ranking to identify the top quartile of products by revenue.
 -- Useful for: Focusing sales efforts on products that contribute most to revenue.
 WITH product_revenue AS (
