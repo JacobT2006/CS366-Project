@@ -1,5 +1,7 @@
 -- Drop in child-to-parent order so the script can be re-run
 -- Import marker prevents loading the large CSV dataset twice.
+DROP VIEW IF EXISTS vw_product_catalog;
+DROP VIEW IF EXISTS vw_store_sales;
 DROP TABLE IF EXISTS dataset_imports;
 DROP TABLE IF EXISTS store_sales;
 DROP TABLE IF EXISTS year_financials;
@@ -113,3 +115,20 @@ CREATE TABLE dataset_imports (
   row_count    BIGINT NOT NULL,
   imported_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Application views required by the project checkpoint.
+CREATE VIEW vw_store_sales AS
+SELECT st.store_id, st.store_name, st.city, st.country,
+       COUNT(DISTINCT s.sale_id) AS total_sales,
+       ROUND(SUM(p.price * si.quantity), 2) AS gross_income
+FROM stores AS st
+LEFT JOIN sales AS s ON s.store_id = st.store_id
+LEFT JOIN sale_items AS si ON si.sale_id = s.sale_id
+LEFT JOIN products AS p ON p.product_id = si.product_id
+GROUP BY st.store_id, st.store_name, st.city, st.country;
+
+CREATE VIEW vw_product_catalog AS
+SELECT p.product_id, p.product_name, c.category_name,
+       p.launch_date, p.price, p.is_active
+FROM products AS p
+JOIN categories AS c ON c.category_id = p.category_id;

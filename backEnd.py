@@ -189,6 +189,98 @@ def get_stores(connection: Any) -> list[tuple[str, str]]:
         cursor.close()
 
 
+def get_store_records(connection: Any) -> tuple[tuple[str, ...], list[tuple[Any, ...]]]:
+    """Return store records for the graphical store browser."""
+    cursor = connection.cursor()
+    try:
+        cursor.execute(
+            """SELECT st.store_id, st.store_name, st.city, st.country
+               FROM stores AS st
+               ORDER BY st.store_id"""
+        )
+        columns = tuple(item[0] for item in (cursor.description or ()))
+        return columns, list(cursor.fetchall())
+    finally:
+        cursor.close()
+
+
+def get_store_sales_summary(connection: Any) -> tuple[tuple[str, ...], list[tuple[Any, ...]]]:
+    """Return the mockup-style store sales and gross income summary."""
+    cursor = connection.cursor()
+    try:
+        cursor.execute(
+            """SELECT st.store_id, st.store_name,
+                      COUNT(DISTINCT s.sale_id) AS total_sales,
+                      ROUND(SUM(p.price * si.quantity), 2) AS gross_income
+               FROM stores AS st
+               LEFT JOIN sales AS s ON s.store_id = st.store_id
+               LEFT JOIN sale_items AS si ON si.sale_id = s.sale_id
+               LEFT JOIN products AS p ON p.product_id = si.product_id
+               GROUP BY st.store_id, st.store_name
+               ORDER BY st.store_id"""
+        )
+        columns = tuple(item[0] for item in (cursor.description or ()))
+        return columns, list(cursor.fetchall())
+    finally:
+        cursor.close()
+
+
+def add_store(
+    connection: Any,
+    store_id: str,
+    store_name: str,
+    city: str,
+    country: str,
+) -> None:
+    """Insert a store record."""
+    cursor = connection.cursor()
+    try:
+        cursor.execute(
+            """INSERT INTO stores (store_id, store_name, city, country)
+               VALUES (?, ?, ?, ?)""",
+            (store_id, store_name, city, country),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+
+
+def delete_store(connection: Any, store_id: str) -> None:
+    """Delete a store only when it has no referenced sales."""
+    cursor = connection.cursor()
+    try:
+        cursor.execute("DELETE FROM stores WHERE store_id = ?", (store_id,))
+        if cursor.rowcount == 0:
+            raise ValueError("Store does not exist.")
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+
+
+def run_read_only_query(
+    connection: Any,
+    sql: str,
+) -> tuple[tuple[str, ...], list[tuple[Any, ...]]]:
+    """Run a custom read-only query for the SQL editor."""
+    stripped = sql.strip().rstrip(";").strip()
+    first_word = stripped.split(None, 1)[0].upper() if stripped else ""
+    if first_word not in {"SELECT", "WITH", "SHOW", "DESCRIBE", "DESC", "EXPLAIN"}:
+        raise ValueError("Only read-only SQL statements are allowed.")
+    cursor = connection.cursor()
+    try:
+        cursor.execute(stripped)
+        columns = tuple(item[0] for item in (cursor.description or ()))
+        return columns, list(cursor.fetchall())
+    finally:
+        cursor.close()
+
+
 def get_queries() -> tuple[QueryDefinition, ...]:
     """Load the documented report catalog from queries.sql."""
     return load_queries()

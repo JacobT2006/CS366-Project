@@ -15,6 +15,8 @@ This project is a working MariaDB-backed application for the Apple retail datase
 - `requirements.txt` — lists Python dependencies.
 - `runScript.sh` — configures and launches the app.
 - `stored_procedures.sql` — defines database procedures for app operations.
+- `guiFrontEnd.py` — provides the Tkinter graphical interface modeled on the supplied mockup.
+- `indexes.sql` — defines secondary indexes for Checkpoint 4 performance testing.
 - `updateProject.sh` — updates the checkout from GitHub.
 
 ## Requirements and setup (WSL/Ubuntu)
@@ -63,6 +65,19 @@ For the checkpoint submission, create your own Word or PDF document. Copy the sc
 6. Deactivate or reactivate a product (rather than deleting referenced sales).
 7. Update a warranty claim status.
 8. View a store/year sales summary.
+
+## Launching the graphical interface
+
+```bash
+./runScript.sh           # Tkinter interface modeled on requiredInfo/mockInterface.png
+./runScript.sh --gui     # Explicit graphical launch
+./runScript.sh --terminal # Existing menu-driven terminal interface
+./runScript.sh --db      # MariaDB CLI
+```
+
+The graphical interface requires a Python installation that includes Tkinter. The current
+macOS Homebrew Python may require installing its Tkinter support package before launch.
+See `DECISIONS.md` for implementation choices and limits.
 
 Copy `.env.example` to `.env` and enter the database host, port, name, username, and password. The `.env` file is ignored by Git. Use the remote server's reachable hostname/IP and port, and ensure its network rules and database grants allow the client. Leave `DATABASE_PASSWORD` empty if the server does not require one. The launcher loads the CSV data once after the tables are ready; its `--force` option clears and reloads the dataset.
 

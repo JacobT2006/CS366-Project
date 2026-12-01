@@ -9,6 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 update=0
 open_db=0
+launch_gui=1
 schema_skipped=0
 allow_data_load=1
 
@@ -17,13 +18,15 @@ for argument in "$@"; do
     case "$argument" in
         --update) update=1 ;;
         --db) open_db=1 ;;
+        --terminal) launch_gui=0 ;;
+        --gui) launch_gui=1 ;;
         --help|-h)
             sed -n '2,4p' "$0"
             exit 0
             ;;
         *)
             echo "Unknown option: $argument" >&2
-            echo "Usage: ./runScript.sh [--update] [--db]" >&2
+            echo "Usage: ./runScript.sh [--update] [--db] [--gui|--terminal]" >&2
             exit 2
             ;;
     esac
@@ -210,5 +213,8 @@ elif [ "$schema_skipped" -eq 1 ]; then
     esac
 elif ! "$python_bin" load_data.py; then
     echo "Warning: CSV load failed; starting the front end anyway." >&2
+fi
+if [ "$launch_gui" -eq 1 ]; then
+    exec "$python_bin" guiFrontEnd.py
 fi
 exec "$python_bin" frontEnd.py

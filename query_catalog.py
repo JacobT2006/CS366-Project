@@ -9,12 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 QUERY_HEADER = re.compile(
-    r"^-- Query: (Q\d+) \| Level: (Level [23]) \| Title: ([^\r\n]+)\r?\n"
+    r"^-- Query: (Q\d+) \| Level:\s+(?:Level\s+)?([23]) \| Title: ([^\r\n]+)\r?\n"
     r"-- Description: ([^\r\n]+)\r?\n"
     r"-- Useful for: ([^\r\n]+)\r?\n",
     re.MULTILINE,
 )
-QUERY_MARKER = re.compile(r"(?m)^-- Query: Q\d+ \| Level: Level [23] \| Title: ")
+QUERY_MARKER = re.compile(r"(?m)^-- Query: Q\d+ \| Level:\s+(?:Level\s+)?[23] \| Title: ")
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ def load_queries(path: Path | None = None) -> tuple[QueryDefinition, ...]:
         definitions.append(
             QueryDefinition(
                 query_id=match.group(1),
-                level=match.group(2),
+                level=f"Level {match.group(2)}",
                 title=match.group(3).strip(),
                 description=match.group(4).strip(),
                 usefulness=match.group(5).strip(),
