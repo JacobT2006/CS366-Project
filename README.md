@@ -78,6 +78,15 @@ For the checkpoint submission, create your own Word or PDF document. Copy the sc
 The graphical interface requires a Python installation that includes Tkinter. The current
 macOS Homebrew Python may require installing its Tkinter support package before launch.
 See `DECISIONS.md` for implementation choices and limits.
+The window opens before database reads complete, and report queries run without blocking
+the interface. The results table displays up to 100 rows and indicates when more are
+available.
+The header logo uses `Assets/Apple_logo_black.png`, a compact Tkinter-compatible
+raster generated from the provided `Assets/Apple_logo_black.svg`.
+At startup, choose User or Admin. Users can view stores and run the predefined reports,
+but do not see the SQL editor or store-edit controls. Admins retain the full interface;
+custom SQL remains read-only. This role picker is a UI mode selector, not authentication:
+anyone who can launch the app can select Admin.
 
 Copy `.env.example` to `.env` and enter the database host, port, name, username, and password. The `.env` file is ignored by Git. Use the remote server's reachable hostname/IP and port, and ensure its network rules and database grants allow the client. Leave `DATABASE_PASSWORD` empty if the server does not require one. The launcher loads the CSV data once after the tables are ready; its `--force` option clears and reloads the dataset.
 

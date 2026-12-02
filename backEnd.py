@@ -205,18 +205,18 @@ def get_store_records(connection: Any) -> tuple[tuple[str, ...], list[tuple[Any,
 
 
 def get_store_sales_summary(connection: Any) -> tuple[tuple[str, ...], list[tuple[Any, ...]]]:
-    """Return the mockup-style store sales and gross income summary."""
+    """Return store details with the mockup-style sales and income summary."""
     cursor = connection.cursor()
     try:
         cursor.execute(
-            """SELECT st.store_id, st.store_name,
+            """SELECT st.store_id, st.store_name, st.city, st.country,
                       COUNT(DISTINCT s.sale_id) AS total_sales,
                       ROUND(SUM(p.price * si.quantity), 2) AS gross_income
                FROM stores AS st
                LEFT JOIN sales AS s ON s.store_id = st.store_id
                LEFT JOIN sale_items AS si ON si.sale_id = s.sale_id
                LEFT JOIN products AS p ON p.product_id = si.product_id
-               GROUP BY st.store_id, st.store_name
+               GROUP BY st.store_id, st.store_name, st.city, st.country
                ORDER BY st.store_id"""
         )
         columns = tuple(item[0] for item in (cursor.description or ()))
@@ -249,9 +249,33 @@ def add_store(
 
 
 def delete_store(connection: Any, store_id: str) -> None:
-    """Delete a store only when it has no referenced sales."""
+    """Delete a store only when it has no referenced sales or summaries."""
     cursor = connection.cursor()
     try:
+        cursor.execute(
+            "SELECT COUNT(*) FROM sales WHERE store_id = ?",
+            (store_id,),
+        )
+        sales_count = cursor.fetchone()[0]
+
+        cursor.execute(
+            "SELECT COUNT(*) FROM store_sales WHERE store_id = ?",
+            (store_id,),
+        )
+        summary_count = cursor.fetchone()[0]
+
+        if sales_count or summary_count:
+            reasons = []
+            if sales_count:
+                reasons.append(f"{sales_count} sale(s)")
+            if summary_count:
+                reasons.append(f"{summary_count} store summary row(s)")
+            raise ValueError(
+                f"Cannot delete store {store_id}: it is referenced by "
+                + " and ".join(reasons)
+                + "."
+            )
+
         cursor.execute("DELETE FROM stores WHERE store_id = ?", (store_id,))
         if cursor.rowcount == 0:
             raise ValueError("Store does not exist.")
@@ -266,8 +290,11 @@ def delete_store(connection: Any, store_id: str) -> None:
 def run_read_only_query(
     connection: Any,
     sql: str,
-) -> tuple[tuple[str, ...], list[tuple[Any, ...]]]:
-    """Run a custom read-only query for the SQL editor."""
+    row_limit: int = 100,
+) -> tuple[tuple[str, ...], list[tuple[Any, ...]], bool]:
+    """Run a read-only query, returning up to row_limit rows and a truncation flag."""
+    if row_limit < 1:
+        raise ValueError("row_limit must be at least 1.")
     stripped = sql.strip().rstrip(";").strip()
     first_word = stripped.split(None, 1)[0].upper() if stripped else ""
     if first_word not in {"SELECT", "WITH", "SHOW", "DESCRIBE", "DESC", "EXPLAIN"}:
@@ -276,7 +303,9 @@ def run_read_only_query(
     try:
         cursor.execute(stripped)
         columns = tuple(item[0] for item in (cursor.description or ()))
-        return columns, list(cursor.fetchall())
+        rows = list(cursor.fetchmany(row_limit + 1))
+        has_more = len(rows) > row_limit
+        return columns, rows[:row_limit], has_more
     finally:
         cursor.close()
 

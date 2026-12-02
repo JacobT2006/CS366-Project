@@ -47,6 +47,8 @@ Use the same database, data, conditions, and query text for both measurements:
 6. Run `EXPLAIN FORMAT=JSON <query>` again and verify whether a new index appears in the plan.
 
 MariaDB could not drop `idx_sales_store_date` during automated before/after testing because it supports the `sales.store_id` foreign-key constraint. It should not be treated as a purely removable benchmark index. Baseline capture should therefore be performed on a clean copy or by recreating the database before index creation.
+
+=================================================================================================
 ## 1. Selected Queries for Performance Testing
 Select at least 5 important queries from Checkpoint 3.
 
