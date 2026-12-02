@@ -1,5 +1,5 @@
 -- stored_procedures.sql : Part 3 stored procedures (built from queries Q01, Q02, Q03, Q06, Q09)
--- Run with:  SOURCE ~/stored_procedures.sql;
+-- Run with:  SOURCE sql/procedures.sql;
 -- Each procedure can be re-run safely (DROP PROCEDURE IF EXISTS first).
 
 DELIMITER $$

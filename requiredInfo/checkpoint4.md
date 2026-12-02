@@ -21,7 +21,7 @@ CREATE INDEX idx_warranty_sale_product ON warranty_cases (sale_id, product_id);
 CREATE INDEX idx_products_category_active ON products (category_id, is_active);
 ```
 
-These statements are saved in `indexes.sql`.
+These statements are saved in `sql/indexes.sql`.
 
 ### Post-Index Smoke Measurements
 
@@ -42,7 +42,7 @@ Use the same database, data, conditions, and query text for both measurements:
 1. Confirm that `idx_sales_store_date`, `idx_sale_items_product_sale`, `idx_warranty_sale_product`, and `idx_products_category_active` do not exist.
 2. Run each of Q01, Q02, Q03, Q04, and Q06 three times and record the median wall-clock runtime.
 3. Run `EXPLAIN FORMAT=JSON <query>` and save the plan for each query.
-4. Execute `SOURCE indexes.sql;`.
+4. Execute `SOURCE sql/indexes.sql;`.
 5. Run the same five queries three times and record the median wall-clock runtime.
 6. Run `EXPLAIN FORMAT=JSON <query>` again and verify whether a new index appears in the plan.
 

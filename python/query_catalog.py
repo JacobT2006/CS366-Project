@@ -1,4 +1,4 @@
-"""Read the documented query catalog from queries.sql."""
+"""Read the documented query catalog from sql/queries.sql."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 QUERY_HEADER = re.compile(
     r"^-- Query: (Q\d+) \| Level:\s+(?:Level\s+)?([23]) \| Title: ([^\r\n]+)\r?\n"
     r"-- Description: ([^\r\n]+)\r?\n"
@@ -30,7 +30,7 @@ class QueryDefinition:
 
 def load_queries(path: Path | None = None) -> tuple[QueryDefinition, ...]:
     """Parse and validate the ten documented reports."""
-    source_path = path or ROOT / "queries.sql"
+    source_path = path or ROOT / "sql" / "queries.sql"
     source = source_path.read_text(encoding="utf-8")
     definitions: list[QueryDefinition] = []
     for match in QUERY_HEADER.finditer(source):

@@ -311,5 +311,5 @@ def run_read_only_query(
 
 
 def get_queries() -> tuple[QueryDefinition, ...]:
-    """Load the documented report catalog from queries.sql."""
+    """Load the documented report catalog from sql/queries.sql."""
     return load_queries()

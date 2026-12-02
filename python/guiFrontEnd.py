@@ -50,7 +50,11 @@ class RetailApp:
         except tk.TclError:
             pass
 
-        logo_path = Path(__file__).resolve().parent / "Assets" / "Apple_logo_black.png"
+        logo_path = (
+            Path(__file__).resolve().parent.parent
+            / "Assets"
+            / "Apple_logo_black.png"
+        )
         self.apple_logo = tk.PhotoImage(file=str(logo_path)).subsample(2, 2)
         self.root.iconphoto(True, self.apple_logo)
 
@@ -585,7 +589,11 @@ def choose_role(root: tk.Tk) -> str | None:
     dialog.resizable(False, False)
     dialog.configure(background="#f5f5f7")
 
-    logo_path = Path(__file__).resolve().parent / "Assets" / "Apple_logo_black.png"
+    logo_path = (
+        Path(__file__).resolve().parent.parent
+        / "Assets"
+        / "Apple_logo_black.png"
+    )
     role_logo = tk.PhotoImage(file=str(logo_path)).subsample(3, 3)
     brand = ttk.Frame(dialog, padding=(22, 18, 22, 10))
     brand.pack(fill="x")

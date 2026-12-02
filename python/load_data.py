@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Sequence
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "apple_db"
 BATCH_SIZE = 5_000
 DATASET_NAME = "apple_db"
@@ -206,7 +206,9 @@ def export_dataset_sql(output_path: Path) -> dict[str, int]:
     """Generate an offline SQL import file from all CSV datasets."""
     counts: dict[str, int] = {}
     with output_path.open("w", encoding="utf-8", newline="\n") as output:
-        output.write("-- Generated from apple_db CSV files; run after InsertTables.sql.\n")
+        output.write(
+            "-- Generated from apple_db CSV files; run after sql/InsertTables.sql.\n"
+        )
         output.write("-- Select DATABASE_NAME before running this file.\n\n")
 
         counts["categories"] = write_sql_inserts(

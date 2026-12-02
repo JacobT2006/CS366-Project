@@ -11,6 +11,7 @@ update=0
 open_db=0
 launch_gui=1
 schema_skipped=0
+preserve_existing_data=0
 allow_data_load=1
 
 # Read supported command-line options.
@@ -97,6 +98,8 @@ fi
 if project_table_count=$("$python_bin" -c '
 from dotenv import load_dotenv
 load_dotenv()
+import sys
+sys.path.insert(0, "python")
 from load_data import PROJECT_TABLES, connect, existing_project_tables
 
 connection = connect()
@@ -147,7 +150,7 @@ with open(sys.argv[1], "rb") as source:
 
 if [ "$schema_check_ok" -eq 1 ] && [ "$project_table_count" -eq 0 ]; then
     echo "No project tables found. Creating project tables..."
-    if run_schema_sql InsertTables.sql && run_schema_sql stored_procedures.sql; then
+    if run_schema_sql sql/InsertTables.sql && run_schema_sql sql/stored_procedures.sql; then
         echo "Project schema is ready."
     else
         echo "Warning: schema setup failed; continuing to the front end." >&2
@@ -155,36 +158,42 @@ if [ "$schema_check_ok" -eq 1 ] && [ "$project_table_count" -eq 0 ]; then
     fi
 elif [ "$schema_check_ok" -eq 1 ] && [ "$project_table_count" -eq "$project_table_total" ]; then
     echo "Found all $project_table_total project tables."
-    read -r -p "Skip InsertTables.sql? [Y/n] " skip_schema
-    case "$skip_schema" in
-        ""|y|Y|yes|YES)
-            schema_skipped=1
-            echo "Skipping InsertTables.sql."
-            ;;
-        n|N|no|NO)
-            read -r -p "Rebuilding drops and recreates project tables and deletes their data. Continue? [y/N] " rebuild_schema
-            case "$rebuild_schema" in
-                y|Y|yes|YES)
-                    if ! run_schema_sql InsertTables.sql || ! run_schema_sql stored_procedures.sql; then
-                        echo "Warning: schema rebuild failed; continuing to the front end." >&2
-                        allow_data_load=0
-                    fi
-                    ;;
-                *)
-                    schema_skipped=1
-                    echo "Keeping existing project tables."
-                    ;;
-            esac
-            ;;
-        *) echo "Please answer yes or no." >&2; exit 2 ;;
-    esac
+    if [ "$launch_gui" -eq 1 ]; then
+        schema_skipped=1
+        preserve_existing_data=1
+        echo "GUI launch: skipping sql/InsertTables.sql and preserving existing data."
+    else
+        read -r -p "Skip sql/InsertTables.sql? [Y/n] " skip_schema
+        case "$skip_schema" in
+            ""|y|Y|yes|YES)
+                schema_skipped=1
+                echo "Skipping sql/InsertTables.sql."
+                ;;
+            n|N|no|NO)
+                read -r -p "Rebuilding drops and recreates project tables and deletes their data. Continue? [y/N] " rebuild_schema
+                case "$rebuild_schema" in
+                    y|Y|yes|YES)
+                        if ! run_schema_sql sql/InsertTables.sql || ! run_schema_sql sql/stored_procedures.sql; then
+                            echo "Warning: schema rebuild failed; continuing to the front end." >&2
+                            allow_data_load=0
+                        fi
+                        ;;
+                    *)
+                        schema_skipped=1
+                        echo "Keeping existing project tables."
+                        ;;
+                esac
+                ;;
+            *) echo "Please answer yes or no." >&2; exit 2 ;;
+        esac
+    fi
 else
     if [ "$schema_check_ok" -eq 1 ]; then
         echo "Found $project_table_count of $project_table_total project tables."
         read -r -p "Rebuild all project tables? This drops existing project data. [y/N] " rebuild_schema
         case "$rebuild_schema" in
             y|Y|yes|YES)
-                if ! run_schema_sql InsertTables.sql || ! run_schema_sql stored_procedures.sql; then
+                if ! run_schema_sql sql/InsertTables.sql || ! run_schema_sql sql/stored_procedures.sql; then
                     echo "Warning: schema rebuild failed; continuing to the front end." >&2
                     allow_data_load=0
                 fi
@@ -202,19 +211,23 @@ echo "Checking CSV data load..."
 if [ "$allow_data_load" -eq 0 ]; then
     echo "Skipping CSV load because database setup did not complete."
 elif [ "$schema_skipped" -eq 1 ]; then
-    read -r -p "Reloading CSVs clears and replaces project-table data, including manual changes. Overwrite with CSV data? [y/N] " overwrite_data
-    case "$overwrite_data" in
-        y|Y|yes|YES)
-            if ! "$python_bin" load_data.py --force; then
-                echo "Warning: CSV reload failed; starting the front end anyway." >&2
-            fi
-            ;;
-        *) echo "Keeping existing project data; CSV reload skipped." ;;
-    esac
-elif ! "$python_bin" load_data.py; then
+    if [ "$preserve_existing_data" -eq 1 ]; then
+        echo "GUI launch: keeping existing project data; CSV overwrite skipped."
+    else
+        read -r -p "Reloading CSVs clears and replaces project-table data, including manual changes. Overwrite with CSV data? [y/N] " overwrite_data
+        case "$overwrite_data" in
+            y|Y|yes|YES)
+                if ! "$python_bin" python/load_data.py --force; then
+                    echo "Warning: CSV reload failed; starting the front end anyway." >&2
+                fi
+                ;;
+            *) echo "Keeping existing project data; CSV reload skipped." ;;
+        esac
+    fi
+elif ! "$python_bin" python/load_data.py; then
     echo "Warning: CSV load failed; starting the front end anyway." >&2
 fi
 if [ "$launch_gui" -eq 1 ]; then
-    exec "$python_bin" guiFrontEnd.py
+    exec "$python_bin" python/guiFrontEnd.py
 fi
-exec "$python_bin" frontEnd.py
+exec "$python_bin" python/frontEnd.py
