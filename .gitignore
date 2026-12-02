@@ -3,3 +3,9 @@ __pycache__/
 *.py[cod]
 .env
 .DS_Store
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
