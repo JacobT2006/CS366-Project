@@ -9,3 +9,6 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+performance_test.py
+tests
+tests/*
